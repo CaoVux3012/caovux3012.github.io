@@ -49,8 +49,8 @@ window.PORTFOLIO = {
   projects: [
     { type: "video", art: "ball", // gallery: ảnh hoặc video (có thêm "video" là clip tự chạy, không tiếng)
       gallery: [
-        { img: "img/legend-quay-tai-san.jpg", video: "img/legend-quay-tai-san.mp4", vi: "Quay tại sân", en: "Filming at the pitch" },
         { img: "img/legend-ve.jpg", video: "img/legend-ve.mp4", vi: "Nhận vé vào sân", en: "Picking up tickets" },
+        { img: "img/legend-quay-tai-san.jpg", video: "img/legend-quay-tai-san.mp4", vi: "Quay tại sân", en: "Filming at the pitch" },
         { img: "img/legend-khan-dai.jpg", video: "img/legend-khan-dai.mp4", vi: "Trên khán đài", en: "In the stands" }
       ], time: "19/12/2026",
       vi: ["Quay sự kiện Legend Match", "Có mặt tại sự kiện để quay, dựng và đăng chuỗi video ngắn về Eden Hazard và Steven Gerrard ở Việt Nam.", "Quay tại sự kiện, dựng, đăng"],
