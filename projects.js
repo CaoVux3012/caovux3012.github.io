@@ -45,7 +45,7 @@ window.PORTFOLIO = {
     { views: 3, on: "YouTube", url: "https://www.youtube.com/shorts/a9ZG2YIcfqI", thumb: "img/wc26/a9ZG2YIcfqI.jpg",
       vi: "Săn đủ bộ CR7 World Cup", en: "Completing the CR7 World Cup set" }
   ],
-  // type: video | tech | shop
+  // type: video | event | tech | shop
   projects: [
     { type: "video", art: "ball", // gallery: ảnh hoặc video (có thêm "video" là clip tự chạy, không tiếng)
       gallery: [
@@ -89,6 +89,25 @@ window.PORTFOLIO = {
     { type: "tech", art: "med", time: "01 – 04/2025",
       vi: ["Số hóa hồ sơ bệnh nhân tiểu đường", "Trang web để bác sĩ và điều dưỡng nhập thông tin sau khi khám, kèm giao diện quét hồ sơ giấy thành dữ liệu điện tử.", "Trưởng nhóm, nhóm 5 người"],
       en: ["Digital records for diabetes patients", "A website where doctors and nurses enter examination results, with a scanning interface that turns paper records into data.", "Project manager, team of 5"],
-      tools: "HTML, Node.js", links: [] }
+      tools: "HTML, Node.js", links: [] },
+    // Sự kiện: gallery có "cols" thì xếp ảnh vuông theo số cột đó
+    { type: "event", art: "card", time: "01 – 03/08/2024", org: "Viettours", cols: 2,
+      gallery: [
+        { img: "img/su-kien/mitsubishi-ekip.jpg", vi: "Cùng ekip, Vũ đứng giữa", en: "With the crew, Vũ in the middle" },
+        { img: "img/su-kien/mitsubishi-doan.jpg", vi: "Đoàn khách tham quan", en: "The group on tour" },
+        { img: "img/su-kien/mitsubishi-xe.jpg", vi: "Đưa khách lên xe", en: "Boarding the coaches" },
+        { img: "img/su-kien/mitsubishi-gala.jpg", vi: "Sân khấu Together We Go", en: "The Together We Go stage" }
+      ],
+      vi: ["Mitsubishi Electric Company Trip 2024", "Chuyến đi Thái Lan của đoàn khoảng 400 khách, chia thành 10 xe. Vũ hỗ trợ hướng dẫn viên, quản lý khách trên một xe khoảng 40 người và hỗ trợ hành lý.", "Hỗ trợ hướng dẫn viên, quản lý khách đoàn"],
+      en: ["Mitsubishi Electric Company Trip 2024", "A trip to Thailand for about 400 guests in 10 coaches. Vũ assisted the tour guides, looked after one coach of about 40 guests and helped with luggage.", "Tour guide support, guest management"],
+      links: [] },
+    { type: "event", art: "card", thumb: "img/su-kien/samsung-266.jpg", photo: true, time: "19/12/2023", org: "Viettours",
+      vi: ["Hội nghị khách hàng Samsung – 266", "Đón khách và check-in, phát quà, vận chuyển vật dụng. Nhận lệnh qua bộ đàm để phối hợp đưa PG lên trao thưởng cho khách. Trong hình, Vũ là người thứ 2 từ trái.", "Hậu cần sự kiện"],
+      en: ["Samsung – 266 customer conference", "Welcomed and checked in guests, handed out gifts and moved supplies. Worked by radio to bring promotional staff on stage for the prize giving. Vũ is second from the left.", "Event logistics"],
+      links: [] },
+    { type: "event", art: "card", thumb: "img/su-kien/grobest.jpg", photo: true, time: "2024", org: "Viettours",
+      vi: ["Hội nghị khách hàng Grobest 50 năm", "Check-in khách sạn và giao thẻ phòng cho khách tại Mường Thanh Luxury Saigon. Hỗ trợ hậu cần, điều phối nhân viên phục vụ món trong tiệc.", "Check-in khách, hậu cần tiệc"],
+      en: ["Grobest 50th anniversary customer conference", "Checked guests in and handed out room cards at Muong Thanh Luxury Saigon. Supported logistics and coordinated staff serving dishes at the banquet.", "Guest check-in, banquet logistics"],
+      links: [] }
   ]
 };
