@@ -90,13 +90,12 @@ window.PORTFOLIO = {
       vi: ["Số hóa hồ sơ bệnh nhân tiểu đường", "Trang web để bác sĩ và điều dưỡng nhập thông tin sau khi khám, kèm giao diện quét hồ sơ giấy thành dữ liệu điện tử.", "Trưởng nhóm, nhóm 5 người"],
       en: ["Digital records for diabetes patients", "A website where doctors and nurses enter examination results, with a scanning interface that turns paper records into data.", "Project manager, team of 5"],
       tools: "HTML, Node.js", links: [] },
-    // Sự kiện: gallery có "cols" thì xếp ảnh vuông theo số cột đó
-    { type: "event", art: "card", time: "01 – 03/08/2024", org: "Viettours", cols: 2,
+    // Sự kiện: gallery có "cols" thì xếp ảnh gần vuông theo số cột đó
+    { type: "event", art: "card", time: "01 – 03/08/2024", org: "Viettours", cols: 3,
       gallery: [
-        { img: "img/su-kien/mitsubishi-ekip.jpg", vi: "Cùng ekip, Vũ đứng giữa", en: "With the crew, Vũ in the middle" },
-        { img: "img/su-kien/mitsubishi-doan.jpg", vi: "Đoàn khách tham quan", en: "The group on tour" },
-        { img: "img/su-kien/mitsubishi-xe.jpg", vi: "Đưa khách lên xe", en: "Boarding the coaches" },
-        { img: "img/su-kien/mitsubishi-gala.jpg", vi: "Sân khấu Together We Go", en: "The Together We Go stage" }
+        { img: "img/su-kien/me-ekip.jpg", vi: "Cùng ekip, Vũ đứng giữa", en: "With the crew, Vũ in the middle" },
+        { img: "img/su-kien/me-doan.jpg", vi: "Đoàn khách tham quan", en: "The group on tour" },
+        { img: "img/su-kien/me-gala.jpg", vi: "Sân khấu Together We Go", en: "The Together We Go stage" }
       ],
       vi: ["Mitsubishi Electric Company Trip 2024", "Chuyến đi Thái Lan của đoàn khoảng 400 khách, chia thành 10 xe. Vũ hỗ trợ hướng dẫn viên, quản lý khách trên một xe khoảng 40 người và hỗ trợ hành lý.", "Hỗ trợ hướng dẫn viên, quản lý khách đoàn"],
       en: ["Mitsubishi Electric Company Trip 2024", "A trip to Thailand for about 400 guests in 10 coaches. Vũ assisted the tour guides, looked after one coach of about 40 guests and helped with luggage.", "Tour guide support, guest management"],
