@@ -94,11 +94,11 @@ window.PORTFOLIO = {
     { type: "event", art: "card", time: "01 – 03/08/2024", org: "Viettours", cols: 3,
       gallery: [
         { img: "img/su-kien/me-ekip.jpg", vi: "Cùng ekip, Vũ đứng giữa", en: "With the crew, Vũ in the middle" },
-        { img: "img/su-kien/me-doan.jpg", vi: "Đoàn khách tham quan", en: "The group on tour" },
-        { img: "img/su-kien/me-gala.jpg", vi: "Sân khấu Together We Go", en: "The Together We Go stage" }
+        { img: "img/su-kien/me-gala.jpg", vi: "Sân khấu Together We Go", en: "The Together We Go stage" },
+        { img: "img/su-kien/me-doan.jpg", vi: "Đoàn khách tham quan", en: "The group on tour" }
       ],
-      vi: ["Mitsubishi Electric Company Trip 2024", "Chuyến đi Thái Lan của đoàn khoảng 400 khách, chia thành 10 xe. Vũ hỗ trợ hướng dẫn viên, quản lý khách trên một xe khoảng 40 người và hỗ trợ hành lý.", "Hỗ trợ hướng dẫn viên, quản lý khách đoàn"],
-      en: ["Mitsubishi Electric Company Trip 2024", "A trip to Thailand for about 400 guests in 10 coaches. Vũ assisted the tour guides, looked after one coach of about 40 guests and helped with luggage.", "Tour guide support, guest management"],
+      vi: ["Mitsubishi Electric Company Trip 2024", "Chuyến đi Thái Lan của đoàn khoảng 400 khách, chia thành 10 xe. Vũ hỗ trợ hướng dẫn viên và quản lý khách trên một xe khoảng 40 người.", "Hỗ trợ hướng dẫn viên, quản lý khách đoàn"],
+      en: ["Mitsubishi Electric Company Trip 2024", "A trip to Thailand for about 400 guests in 10 coaches. Vũ assisted the tour guides and looked after one coach of about 40 guests.", "Tour guide support, guest management"],
       links: [] },
     { type: "event", art: "card", thumb: "img/su-kien/samsung-266.jpg", photo: true, time: "19/12/2023", org: "Viettours",
       vi: ["Hội nghị khách hàng Samsung – 266", "Đón khách và check-in, phát quà, vận chuyển vật dụng. Nhận lệnh qua bộ đàm để phối hợp đưa PG lên trao thưởng cho khách. Trong hình, Vũ là người thứ 2 từ trái.", "Hậu cần sự kiện"],
