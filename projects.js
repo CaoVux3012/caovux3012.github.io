@@ -74,15 +74,16 @@ window.PORTFOLIO = {
       en: ["The CR7 card hunt series", "A long-running series opening football card packs until the Cristiano Ronaldo set is complete. Each episode is one short video with a setup, suspense and a reveal.", "Concept, filming, editing, publishing"],
       tools: "CapCut, TikTok, YouTube Shorts",
       links: [["TikTok, #2", "https://www.tiktok.com/@caovux_1230/video/7502499575651929351"], ["TikTok, #38 (502K)", "https://www.tiktok.com/@caovux_1230/video/7575482234581290248"]] },
-    { type: "tech", art: "ai",
+    { type: "tech", art: "ai", time: "03/2026",
       gallery: [
         { img: "img/localmate-chon-hdv.jpg", video: "img/localmate-chon-hdv.mp4", vi: "Chọn hướng dẫn viên", en: "Choosing a guide" },
         { img: "img/localmate-thanh-toan.jpg", video: "img/localmate-thanh-toan.mp4", vi: "Dùng voucher, thanh toán", en: "Voucher and checkout" },
         { img: "img/localmate-don-dat.jpg", video: "img/localmate-don-dat.mp4", vi: "Theo dõi đơn đặt tour", en: "Tracking a booking" }
       ],
-      vi: ["LocalMate", "Ứng dụng đặt hướng dẫn viên nội địa dẫn tour. Khách chọn hướng dẫn viên, chọn chuyến đi, dùng voucher, thanh toán và theo dõi đơn. Có thêm trang quản trị để quản lý tour, hướng dẫn viên và voucher.", "Lên ý tưởng chính, trưởng nhóm, tester"],
-      en: ["LocalMate", "An app for booking local guides in Vietnam. Travellers pick a guide and a trip, apply vouchers, pay and track the booking. An admin side manages tours, guides and vouchers.", "Lead ideation, team lead, tester"],
-      links: [] },
+      vi: ["LocalMate", "Ứng dụng đặt hướng dẫn viên nội địa dẫn tour. Khách chọn hướng dẫn viên, chọn chuyến đi, dùng voucher, thanh toán và theo dõi đơn. Có thêm trang quản trị để quản lý tour, hướng dẫn viên và voucher.", "Trưởng nhóm, lên ý tưởng chính, tester"],
+      en: ["LocalMate", "An app for booking local guides in Vietnam. Travellers pick a guide and a trip, apply vouchers, pay and track the booking. An admin side manages tours, guides and vouchers.", "Team lead, lead ideation, tester"],
+      // link tới file .mp4 thì mở trình phát ngay trên trang; mục thứ ba là chữ tiếng Anh
+      links: [["Xem toàn bộ video giới thiệu (1 phút 22 giây)", "img/localmate-gioi-thieu.mp4", "Watch the full demo video (1:22, in Vietnamese)"]] },
     { type: "tech", art: "ai", time: "",
       vi: ["Công cụ AI cho người làm nội dung", "Phát triển công cụ phân tích video của đối thủ và viết kịch bản bằng AI, kèm quy trình tự động đăng bài lên nhiều nền tảng qua Zernio.", "Tự phát triển"],
       en: ["AI tools for content work", "Tools that analyse competitors' videos and draft scripts with AI, plus automated publishing to several platforms through Zernio.", "Developer"],
