@@ -84,6 +84,18 @@ window.PORTFOLIO = {
       en: ["LocalMate", "An app for booking local guides in Vietnam. Travellers pick a guide and a trip, apply vouchers, pay and track the booking. An admin side manages tours, guides and vouchers.", "Team lead, lead ideation, tester"],
       // link tới file .mp4 thì mở trình phát ngay trên trang; mục thứ ba là chữ tiếng Anh
       links: [["Xem toàn bộ video giới thiệu (1 phút 22 giây)", "img/localmate-gioi-thieu.mp4", "Watch the full demo video (1:22, in Vietnamese)"]] },
+    // land: true = ảnh ngang (chụp màn hình web), xếp 2 cột
+    { type: "tech", art: "shop", land: true,
+      gallery: [
+        { img: "img/phuong-house/dat-ban.jpg", vi: "Đặt bàn", en: "Table booking" },
+        { img: "img/phuong-house/don-phong.jpg", vi: "Chi tiết đơn phòng", en: "Room booking details" },
+        { img: "img/phuong-house/nhat-ky.jpg", vi: "Nhật ký quản trị", en: "Admin activity log" },
+        { img: "img/phuong-house/dang-nhap.jpg", vi: "Đăng nhập", en: "Sign in" }
+      ],
+      vi: ["Homestay và nhà hàng Cây Phượng", "Đồ án thực tập làm theo nhóm. Website cho homestay kết hợp nhà hàng: khách đăng ký tài khoản, đặt bàn, xem chi tiết đơn phòng, quản trị viên có trang riêng.", ""],
+      en: ["Cây Phượng homestay and restaurant", "A team internship project. A website for a homestay with a restaurant: guests sign up, book a table and view their room booking, with a separate admin area.", ""],
+      tools: "React, Node.js, Express, MongoDB",
+      links: [["GitHub", "https://github.com/thanhdatit2109/Homestay-RestaurantCayPhuong"]] },
     { type: "tech", art: "ai", time: "",
       vi: ["Công cụ AI cho người làm nội dung", "Phát triển công cụ phân tích video của đối thủ và viết kịch bản bằng AI, kèm quy trình tự động đăng bài lên nhiều nền tảng qua Zernio.", "Tự phát triển"],
       en: ["AI tools for content work", "Tools that analyse competitors' videos and draft scripts with AI, plus automated publishing to several platforms through Zernio.", "Developer"],
