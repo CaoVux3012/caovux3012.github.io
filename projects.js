@@ -69,11 +69,6 @@ window.PORTFOLIO = {
       links: [["FIFA 365 2026 (533.6K)", "https://www.tiktok.com/@caovux_1230/video/7575491663888403720"], ["FIFA 365 2027, Jujutsu Kaisen, Haikyu!!", "https://www.tiktok.com/@caovux_1230/video/7711713800512097542"], ["World Cup 2026, #1", "https://www.tiktok.com/@caovux_1230/video/7641230673637870868"], ["World Cup 2026, #2", "https://www.tiktok.com/@caovux_1230/video/7643297196581899540"]] },
     // strip: hàng video kéo ngang, lấy từ danh sách worldcup ở trên
     { type: "video", strip: "worldcup", vi: ["Mở thẻ Panini World Cup 2026"], en: ["Opening Panini World Cup 2026 cards"] },
-    { type: "video", art: "card", time: "2025 – 2026",
-      vi: ["Series săn thẻ CR7", "Series dài tập mở pack thẻ cầu thủ cho đến khi đủ bộ Cristiano Ronaldo. Mỗi tập là một video ngắn có mở đầu, hồi hộp và kết quả.", "Ý tưởng, quay, dựng, đăng"],
-      en: ["The CR7 card hunt series", "A long-running series opening football card packs until the Cristiano Ronaldo set is complete. Each episode is one short video with a setup, suspense and a reveal.", "Concept, filming, editing, publishing"],
-      tools: "CapCut, TikTok, YouTube Shorts",
-      links: [["TikTok, #2", "https://www.tiktok.com/@caovux_1230/video/7502499575651929351"], ["TikTok, #38 (502K)", "https://www.tiktok.com/@caovux_1230/video/7575482234581290248"]] },
     { type: "tech", art: "ai", time: "03/2026",
       gallery: [
         { img: "img/localmate-chon-hdv.jpg", video: "img/localmate-chon-hdv.mp4", vi: "Chọn hướng dẫn viên", en: "Choosing a guide" },
