@@ -92,8 +92,8 @@ window.PORTFOLIO = {
         { img: "img/phuong-house/nhat-ky.jpg", vi: "Nhật ký quản trị", en: "Admin activity log" },
         { img: "img/phuong-house/dang-nhap.jpg", vi: "Đăng nhập", en: "Sign in" }
       ],
-      vi: ["Homestay và nhà hàng Cây Phượng", "Đồ án thực tập làm theo nhóm. Website cho homestay kết hợp nhà hàng: khách đăng ký tài khoản, đặt bàn, xem chi tiết đơn phòng, quản trị viên có trang riêng.", ""],
-      en: ["Cây Phượng homestay and restaurant", "A team internship project. A website for a homestay with a restaurant: guests sign up, book a table and view their room booking, with a separate admin area.", ""],
+      vi: ["Homestay và nhà hàng Cây Phượng", "Đồ án thực tập. Website cho homestay kết hợp nhà hàng: khách đăng ký tài khoản, đặt bàn, xem chi tiết đơn phòng, quản trị viên có trang riêng. Vũ phụ trách cơ sở dữ liệu MongoDB, kiểm thử, viết tài liệu và cập nhật tiến độ mỗi ngày trên DevOps của công ty.", "Database MongoDB, tester, viết tài liệu, nhóm 5 người"],
+      en: ["Cây Phượng homestay and restaurant", "An internship project. A website for a homestay with a restaurant: guests sign up, book a table and view their room booking, with a separate admin area. Vũ handled the MongoDB database, testing and documentation, and logged progress daily on the company's DevOps board.", "MongoDB database, tester, documentation, team of 5"],
       tools: "React, Node.js, Express, MongoDB",
       links: [["GitHub", "https://github.com/thanhdatit2109/Homestay-RestaurantCayPhuong"]] },
     { type: "tech", art: "ai", time: "",
