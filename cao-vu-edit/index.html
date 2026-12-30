@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cao Vũ Edit</title>
+<meta name="claude:search" content="Công cụ dựng video ngắn chạy ngay trong trình duyệt, giao diện tiếng Việt. Kéo thả clip, chọn mẫu edit, tự cắt chỗ lặng, thêm tiêu đề, logo, nhạc nền rồi xuất video 9:16 hoặc 16:9. Giống kiểu app edit video tự động dành cho người làm content.">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#14223b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Bố cục: 2 cột như EditbyD (trái: nguồn clip, phải: mẫu + tuỳ chỉnh), kính mờ trên nền xanh pastel, điểm nhấn vàng Cao Vũ */
+:root{--bg1:#dcebfb;--bg2:#f4f8fd;--card:rgba(255,255,255,.72);--line:rgba(30,60,110,.14);--ink:#14223b;--mute:#5b6b86;--gold:#c8901a;--gold-d:#9a6c0c;--blue:#1f6feb;--ok:#18864b;--bad:#c23a3a;--font:'Be Vietnam Pro',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg1:#0d1a2e;--bg2:#101c30;--card:rgba(24,38,62,.72);--line:rgba(160,190,240,.16);--ink:#e8eefb;--mute:#9bacc8;--gold:#e8b24a;--gold-d:#e8b24a;--blue:#5b9bff}}
+:root[data-theme="dark"]{--bg1:#0d1a2e;--bg2:#101c30;--card:rgba(24,38,62,.72);--line:rgba(160,190,240,.16);--ink:#e8eefb;--mute:#9bacc8;--gold:#e8b24a;--gold-d:#e8b24a;--blue:#5b9bff;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{font-family:var(--font);color:var(--ink);background:linear-gradient(160deg,var(--bg1),var(--bg2) 60%);background-attachment:fixed;font-size:14px;line-height:1.5}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{display:flex;align-items:center;gap:16px;flex-wrap:wrap;max-width:1180px;margin:0 auto;padding:16px 16px 8px}
+.brand{font-weight:800;font-size:18px;letter-spacing:.02em}.brand b{color:var(--gold)}
+.tabs{display:flex;gap:4px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px}
+.tab{border:0;background:none;padding:7px 16px;border-radius:999px;cursor:pointer;color:var(--mute);font-weight:600}
+.tab[aria-selected=true]{background:var(--ink);color:var(--bg2)}
+.credit{font-size:12px;color:var(--mute)}
+</style>
+<header class="top">
+  <div class="brand">CAO VŨ <b>EDIT</b></div>
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="tab-edit" aria-selected="true">Edit video</button>
+    <button class="tab" role="tab" id="tab-done" aria-selected="false">Video đã làm <span id="doneCount">(0)</span></button>
+    <button class="tab" role="tab" id="tab-help" aria-selected="false">Hướng dẫn</button>
+  </div>
+  <div class="credit">Thiết kế bởi Cao Vũ</div>
+</header>
+
+<style>
+main{max-width:1180px;margin:0 auto;padding:8px 16px 48px}
+.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:16px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;backdrop-filter:blur(10px);display:flex;flex-direction:column;gap:12px}
+.card+.card{margin-top:0}
+.col{display:flex;flex-direction:column;gap:16px;min-width:0}
+.h{display:flex;align-items:center;gap:10px;font-weight:700}
+.h .n{width:22px;height:22px;border-radius:50%;background:var(--gold);color:#fff;font-size:12px;display:grid;place-items:center}
+.h small{margin-left:auto;font-weight:500;color:var(--mute);font-size:12px}
+.drop{border:2px dashed var(--line);border-radius:14px;min-height:150px;display:grid;place-items:center;text-align:center;padding:16px;cursor:pointer;transition:.15s;color:var(--mute)}
+.drop.on{border-color:var(--gold);background:rgba(200,144,26,.08)}
+.drop strong{display:block;color:var(--ink);font-size:15px}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;cursor:pointer;font-weight:600;font-size:13px}
+.btn:hover{border-color:var(--gold)}
+.btn.sm{padding:5px 10px;font-size:12px}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff;padding:12px 20px;font-size:15px;font-weight:700}
+.btn.pri:disabled{opacity:.45;cursor:not-allowed}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:#fff}
+.field{display:flex;align-items:center;gap:8px}
+.field label{color:var(--mute);font-size:12px;white-space:nowrap;min-width:64px}
+.in{flex:1;min-width:0;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 10px}
+.files{display:flex;flex-direction:column;gap:6px;max-height:190px;overflow:auto}
+.file{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:13px}
+.file .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.file .mt{color:var(--mute);font-size:12px}
+.file button{border:0;background:none;cursor:pointer;color:var(--mute);font-size:16px}
+.note{font-size:12px;color:var(--mute)}
+.tpls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media(max-width:560px){.tpls{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tpl{border:2px solid transparent;background:var(--card);border-radius:14px;padding:6px;cursor:pointer;text-align:left;display:flex;flex-direction:column;gap:6px}
+.tpl[aria-pressed=true]{border-color:var(--blue)}
+.tpl canvas{width:100%;aspect-ratio:9/12;border-radius:9px;display:block;background:#222}
+.tpl b{font-size:13px}.tpl span{font-size:11px;color:var(--mute);line-height:1.35}
+.togs{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px}
+@media(max-width:560px){.togs{grid-template-columns:1fr}}
+.tog{display:flex;align-items:center;gap:10px;cursor:pointer;font-size:13px}
+.tog input{position:absolute;opacity:0}
+.tog i{width:34px;height:20px;border-radius:99px;background:var(--line);position:relative;flex:none;transition:.15s}
+.tog i::after{content:"";position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.15s;box-shadow:0 1px 2px rgba(0,0,0,.3)}
+.tog input:checked+i{background:var(--blue)}
+.tog input:checked+i::after{left:16px}
+.tog input:focus-visible+i{outline:2px solid var(--blue);outline-offset:2px}
+.sl{display:grid;grid-template-columns:96px minmax(0,1fr) 54px;gap:10px;align-items:center;font-size:13px}
+.sl output{text-align:right;font-variant-numeric:tabular-nums;color:var(--mute)}
+.sl input{accent-color:var(--gold)}
+.sec{font-size:12px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:560px){.row2{grid-template-columns:1fr}}
+.run{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.prog{height:8px;border-radius:99px;background:var(--line);overflow:hidden;flex:1;min-width:120px}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--blue));transition:width .2s}
+.status{font-size:13px;color:var(--mute);min-height:20px}
+.status.err{color:var(--bad)}
+.recent{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.vid{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column}
+.vid video{width:100%;aspect-ratio:9/12;object-fit:cover;background:#111;display:block;pointer-events:none}
+.vid div{padding:8px 10px;font-size:13px}.vid b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vid span{color:var(--mute);font-size:12px}
+.empty{color:var(--mute);padding:24px;text-align:center;border:1px dashed var(--line);border-radius:14px}
+.modal{position:fixed;inset:0;background:rgba(8,14,28,.6);display:none;place-items:center;padding:16px;z-index:10}
+.modal.on{display:grid}
+.mbox{background:var(--bg2);border:1px solid var(--line);border-radius:18px;max-width:820px;width:100%;max-height:92vh;overflow:auto;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:16px;padding:16px}
+@media(max-width:640px){.mbox{grid-template-columns:1fr}}
+.mbox video{width:100%;max-height:70vh;border-radius:12px;background:#000}
+.kv{display:grid;grid-template-columns:90px 1fr;gap:4px 10px;font-size:13px}.kv dt{color:var(--mute)}.kv dd{margin:0}
+.help ol{padding-left:20px;display:flex;flex-direction:column;gap:6px}
+[hidden]{display:none!important}
+</style>
+<main>
+<section id="pg-edit" class="grid">
+  <div class="col">
+    <div class="card">
+      <div class="h"><span class="n">1</span>Clip nguồn<small>Một hoặc nhiều clip, ghép theo thứ tự</small></div>
+      <div class="drop" id="drop" tabindex="0" role="button" aria-label="Chọn video">
+        <div><strong>Kéo thả video hoặc folder vào đây</strong>hoặc chọn bằng nút bên dưới</div>
+      </div>
+      <div class="btns">
+        <button class="btn" id="bVideo">Chọn video</button>
+        <button class="btn" id="bFolder">Chọn folder</button>
+        <button class="btn" id="bDrive">Link Drive</button>
+      </div>
+      <div class="note" id="driveNote" hidden>Trình duyệt không đọc trực tiếp link Google Drive được. Anh tải clip từ Drive về máy (hoặc dùng Google Drive for Desktop để có folder trong máy), rồi bấm "Chọn folder" là xong.</div>
+      <div class="files" id="files"></div>
+      <div class="field"><label for="title">Tên thẻ</label><input class="in" id="title" placeholder="Vd: Mbappé Topps Chrome 2025, Haaland Panini Prizm"></div>
+      <div class="field"><label for="sub">Dòng phụ</label><input class="in" id="sub" placeholder="Vd: Refractor /99, mở hộp Panini Donruss"></div>
+      <input type="file" id="fVideo" accept="video/*" multiple hidden>
+      <input type="file" id="fFolder" webkitdirectory multiple hidden>
+    </div>
+    <div class="card">
+      <div class="h"><span class="n">+</span>Logo &amp; nhạc<small>Không bắt buộc</small></div>
+      <div class="btns">
+        <button class="btn" id="bLogo">Chọn logo</button>
+        <button class="btn" id="bMusic">Thêm nhạc nền</button>
+      </div>
+      <div class="note" id="assetNote">Chưa chọn logo (đang dùng chữ "CAO VŨ"). Chưa chọn nhạc nền.</div>
+      <input type="file" id="fLogo" accept="image/*" hidden>
+      <input type="file" id="fMusic" accept="audio/*,video/*" hidden>
+    </div>
+  </div>
+
+  <div class="col">
+    <div class="card">
+      <div class="h"><span class="n">2</span>Chọn kiểu edit</div>
+      <div class="tpls" id="tpls"></div>
+      <div class="btns">
+        <span class="note" style="align-self:center">Hoặc:</span>
+        <button class="btn sm" id="qClean">Chỉ cắt sạch</button>
+        <button class="btn sm" id="qAuto">Tự động</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="h"><span class="n">3</span><span id="optTitle">Tuỳ chỉnh Cơ bản</span></div>
+      <div class="togs">
+        <label class="tog"><input type="checkbox" id="oCut" checked><i></i>Cắt chỗ vấp, chỗ lặng</label>
+        <label class="tog"><input type="checkbox" id="oTitle" checked><i></i>Tiêu đề &amp; tên thẻ</label>
+        <label class="tog"><input type="checkbox" id="oFlash" checked><i></i>Mở màn, chớp sáng</label>
+        <label class="tog"><input type="checkbox" id="oLogo" checked><i></i>Logo góc video</label>
+        <label class="tog"><input type="checkbox" id="oSfx" checked><i></i>Tiếng whoosh mở màn</label>
+        <label class="tog"><input type="checkbox" id="oBar"><i></i>Thanh tiến trình</label>
+      </div>
+      <div class="sl"><span>Khoảng nghỉ</span><input type="range" id="sGap" min="0.1" max="1" step="0.05" value="0.35"><output id="vGap"></output></div>
+      <div class="sl"><span>Độ nhạy cắt</span><input type="range" id="sSens" min="0" max="100" step="1" value="50"><output id="vSens"></output></div>
+      <div class="sl"><span>Độ sáng</span><input type="range" id="sBri" min="70" max="140" step="1" value="105"><output id="vBri"></output></div>
+      <div class="sl"><span>Tương phản</span><input type="range" id="sCon" min="70" max="140" step="1" value="105"><output id="vCon"></output></div>
+      <div class="sl"><span>Độ rực màu</span><input type="range" id="sSat" min="60" max="160" step="1" value="115"><output id="vSat"></output></div>
+      <div class="sl"><span>Âm lượng nhạc</span><input type="range" id="sMus" min="-40" max="0" step="1" value="-18"><output id="vMus"></output></div>
+      <div class="row2">
+        <div class="field"><label for="oRatio">Khung hình</label><select class="in" id="oRatio"><option value="v">Dọc 9:16 (TikTok, Shorts)</option><option value="h">Ngang 16:9 (YouTube)</option></select></div>
+        <div class="field"><label for="oFit">Cách lấp</label><select class="in" id="oFit"><option value="blur">Giữ nguyên + nền mờ</option><option value="cover">Cắt lấp đầy khung</option></select></div>
+        <div class="field"><label for="oRes">Xuất</label><select class="in" id="oRes"><option value="720">720p (nhanh)</option><option value="1080" selected>1080p (chuẩn)</option></select></div>
+        <div class="field"><label for="oName">Tên file</label><input class="in" id="oName" placeholder="Tự đặt theo tên thẻ"></div>
+      </div>
+      <div class="run">
+        <button class="btn pri" id="bRun" disabled>Tự động dựng</button>
+        <button class="btn" id="bStop" hidden>Dừng</button>
+        <div class="prog" id="progWrap" hidden><i id="prog"></i></div>
+      </div>
+      <div class="status" id="status">Thêm ít nhất một clip để bắt đầu.</div>
+      <div class="note">Video được dựng ngay trong trình duyệt, tốc độ bằng thời lượng video và cần giữ tab này mở. Clip không bị tải lên đâu cả.</div>
+    </div>
+
+    <div class="card">
+      <div class="h">Video gần đây<small id="recentNote">Mất khi tải lại trang, nhớ tải về máy</small></div>
+      <div class="recent" id="recent"></div>
+    </div>
+  </div>
+</section>
+
+<section id="pg-done" hidden>
+  <div class="card"><div class="h">Video đã làm<small>Trong phiên làm việc này</small></div><div class="recent" id="recent2"></div></div>
+</section>
+
+<section id="pg-help" hidden>
+  <div class="card help">
+    <div class="h">Cách dùng nhanh</div>
+    <ol>
+      <li>Kéo thả clip quay thẻ cầu thủ vào ô bên trái (hoặc chọn cả folder).</li>
+      <li>Gõ tên thẻ và dòng phụ để hiện lên video.</li>
+      <li>Chọn một kiểu edit: Cơ bản, Topps, Panini hoặc Mở thẻ.</li>
+      <li>Bấm "Tự động dựng". Tool sẽ cắt chỗ lặng, thêm tiêu đề, logo, nhạc rồi xuất file.</li>
+      <li>Mở video trong "Video gần đây" để xem và tải về.</li>
+    </ol>
+    <div class="sec">Giới hạn cần biết</div>
+    <ul>
+      <li>Không có làm da, chỉnh nếp mặt (cần AI nặng). Thay vào đó có chỉnh sáng, tương phản, rực màu.</li>
+      <li>Không đọc được link Google Drive trực tiếp. Tải clip về máy hoặc dùng Drive for Desktop rồi chọn folder.</li>
+      <li>Dựng theo thời gian thực, video 1 phút mất khoảng 1 phút. Cần Chrome hoặc Edge bản mới.</li>
+      <li>Kho nhạc và lịch sử chỉ lưu trong phiên, tải lại trang sẽ mất.</li>
+    </ul>
+  </div>
+</section>
+</main>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-label="Chi tiết video">
+  <div class="mbox">
+    <video id="mVid" controls playsinline></video>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="h" id="mName" style="font-size:17px"></div>
+      <dl class="kv" id="mKv"></dl>
+      <div class="btns">
+        <button class="btn gold" id="mSave">Tải về máy</button>
+        <button class="btn" id="mDel">Xoá</button>
+        <button class="btn" id="mClose">Đóng</button>
+      </div>
+      <div class="status" id="mStat"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const TPL=[
+ {id:'basic',name:'Cơ bản',desc:'Tên thẻ chữ trắng ở dưới, thanh vàng, logo góc.',a:'#2b3d5c',b:'#16213a'},
+ {id:'topps',name:'Topps',desc:'Nhãn đỏ TOPPS, tên thẻ chữ vàng to ở trên.',a:'#7a1d1d',b:'#2a1010'},
+ {id:'panini',name:'Panini',desc:'Chữ tên lớn trượt vào, sọc xanh bên trái.',a:'#14507a',b:'#0b2238'},
+ {id:'open',name:'Mở thẻ',desc:'Nhãn MỞ THẺ, chớp sáng mạnh, thanh tiến trình.',a:'#5b2a86',b:'#1b0f2c'}
+];
+const S={tpl:'basic',clips:[],logo:null,music:null,cancel:false,running:false,done:[],cur:null};
+const fmt=s=>{s=Math.round(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- tabs ---------- */
+function showTab(k){for(const t of ['edit','done','help']){$('pg-'+t).hidden=t!==k;$('tab-'+t).setAttribute('aria-selected',t===k)}}
+for(const t of ['edit','done','help'])$('tab-'+t).onclick=()=>showTab(t);
+
+/* ---------- templates ---------- */
+function drawTplThumb(cv,t){
+  cv.width=180;cv.height=240;const c=cv.getContext('2d');
+  const g=c.createLinearGradient(0,0,0,240);g.addColorStop(0,t.a);g.addColorStop(1,t.b);c.fillStyle=g;c.fillRect(0,0,180,240);
+  c.fillStyle='rgba(255,255,255,.12)';c.fillRect(46,60,88,110);c.strokeStyle='rgba(255,255,255,.5)';c.strokeRect(46,60,88,110);
+  const o={t:2,dur:10,w:180,h:240,title:'TÊN THẺ',sub:'Dòng phụ',opts:{title:true,flash:false,bar:true,logo:true},logo:null,scale:.35};
+  overlay(c,t.id,o);
+}
+function buildTpls(){
+  const box=$('tpls');box.innerHTML='';
+  for(const t of TPL){
+    const b=document.createElement('button');b.className='tpl';b.setAttribute('aria-pressed',t.id===S.tpl);
+    b.innerHTML='<canvas></canvas><b>'+esc(t.name)+'</b><span>'+esc(t.desc)+'</span>';
+    drawTplThumb(b.querySelector('canvas'),t);
+    b.onclick=()=>setTpl(t.id);box.appendChild(b);
+  }
+}
+function setTpl(id){
+  S.tpl=id;const t=TPL.find(x=>x.id===id);
+  document.querySelectorAll('.tpl').forEach((b,i)=>b.setAttribute('aria-pressed',TPL[i].id===id));
+  $('optTitle').textContent='Tuỳ chỉnh '+t.name;
+  $('oFlash').checked=id==='open'||id==='topps';$('oBar').checked=id==='open';
+}
+$('qClean').onclick=()=>{S.tpl='basic';setTpl('basic');for(const k of ['oTitle','oFlash','oLogo','oSfx','oBar'])$(k).checked=false;$('oCut').checked=true;status('Chế độ chỉ cắt sạch: chỉ cắt chỗ lặng, không thêm chữ hay logo.')};
+$('qAuto').onclick=()=>{setTpl('topps');for(const k of ['oCut','oTitle','oLogo','oSfx'])$(k).checked=true;if(S.clips.length)run();else status('Thêm clip trước đã nhé.')};
+
+/* ---------- sliders ---------- */
+const sl=[['sGap','vGap',v=>(+v).toFixed(2)+'s'],['sSens','vSens',v=>v+'%'],['sBri','vBri',v=>v+'%'],['sCon','vCon',v=>v+'%'],['sSat','vSat',v=>v+'%'],['sMus','vMus',v=>v+' dB']];
+for(const [a,b,f] of sl){const u=()=>$(b).textContent=f($(a).value);$(a).oninput=u;u()}
+
+/* ---------- files ---------- */
+$('bVideo').onclick=()=>$('fVideo').click();
+$('bFolder').onclick=()=>$('fFolder').click();
+$('bDrive').onclick=()=>{$('driveNote').hidden=!$('driveNote').hidden};
+$('drop').onclick=()=>$('fVideo').click();
+$('drop').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('fVideo').click()}};
+$('fVideo').onchange=e=>{addFiles([...e.target.files]);e.target.value=''};
+$('fFolder').onchange=e=>{addFiles([...e.target.files]);e.target.value=''};
+['dragenter','dragover'].forEach(ev=>$('drop').addEventListener(ev,e=>{e.preventDefault();$('drop').classList.add('on')}));
+['dragleave','drop'].forEach(ev=>$('drop').addEventListener(ev,e=>{e.preventDefault();$('drop').classList.remove('on')}));
+$('drop').addEventListener('drop',async e=>{
+  const items=[...(e.dataTransfer.items||[])];const out=[];
+  const walk=async en=>{if(en.isFile){await new Promise(r=>en.file(f=>{out.push(f);r()},r))}else if(en.isDirectory){const rd=en.createReader();let all=[];for(;;){const b=await new Promise(r=>rd.readEntries(r,()=>r([])));if(!b.length)break;all=all.concat(b)}for(const x of all)await walk(x)}};
+  const ents=items.map(i=>i.webkitGetAsEntry&&i.webkitGetAsEntry()).filter(Boolean);
+  if(ents.length){for(const en of ents)await walk(en)}else out.push(...e.dataTransfer.files);
+  addFiles(out);
+});
+function addFiles(list){
+  const vids=list.filter(f=>/^video\//.test(f.type)||/\.(mp4|mov|webm|mkv|m4v)$/i.test(f.name)).sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));
+  if(!vids.length){status('Không thấy file video nào. Dùng mp4, mov hoặc webm.',1);return}
+  for(const f of vids){
+    const c={file:f,url:URL.createObjectURL(f),dur:0};S.clips.push(c);
+    const v=document.createElement('video');v.preload='metadata';v.src=c.url;
+    v.onloadedmetadata=()=>{c.dur=v.duration;c.w=v.videoWidth;c.h=v.videoHeight;renderFiles()};
+    v.onerror=()=>{c.bad=true;renderFiles()};
+  }
+  renderFiles();status(vids.length+' clip đã thêm. Chọn kiểu edit rồi bấm dựng.');
+  if(!$('title').value&&vids.length===1)$('title').value=vids[0].name.replace(/\.[^.]+$/,'');
+}
+function renderFiles(){
+  const box=$('files');box.innerHTML='';
+  S.clips.forEach((c,i)=>{
+    const d=document.createElement('div');d.className='file';
+    d.innerHTML='<span class="nm">'+esc(c.file.name)+'</span><span class="mt">'+(c.bad?'Không đọc được':c.dur?fmt(c.dur)+' · '+c.w+'×'+c.h:'...')+'</span><button aria-label="Bỏ clip">×</button>';
+    d.querySelector('button').onclick=()=>{URL.revokeObjectURL(c.url);S.clips.splice(i,1);renderFiles()};
+    box.appendChild(d);
+  });
+  $('bRun').disabled=!S.clips.length||S.running;
+  if(!S.clips.length)status('Thêm ít nhất một clip để bắt đầu.');
+}
+$('bLogo').onclick=()=>$('fLogo').click();$('bMusic').onclick=()=>$('fMusic').click();
+$('fLogo').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{S.logo=im;assetNote()};im.src=URL.createObjectURL(f)};
+$('fMusic').onchange=e=>{const f=e.target.files[0];if(f){S.music=f;assetNote()}};
+function assetNote(){$('assetNote').textContent=(S.logo?'Đã chọn logo. ':'Chưa chọn logo (đang dùng chữ "CAO VŨ"). ')+(S.music?'Nhạc: '+S.music.name:'Chưa chọn nhạc nền.')}
+function status(m,err){const s=$('status');s.textContent=m;s.className='status'+(err?' err':'')}
+
+/* ---------- silence detection ---------- */
+async function analyze(clip,ac){
+  const gap=+$('sGap').value,sens=+$('sSens').value;
+  if(!$('oCut').checked)return [[0,clip.dur]];
+  try{
+    const buf=await ac.decodeAudioData(await clip.file.arrayBuffer());
+    const d=buf.getChannelData(0),sr=buf.sampleRate,win=Math.round(sr*0.03),n=Math.floor(d.length/win);
+    const db=new Float32Array(n);
+    for(let i=0;i<n;i++){let s=0;for(let j=i*win,e=j+win;j<e;j+=2)s+=d[j]*d[j];db[i]=10*Math.log10(s/(win/2)+1e-10)}
+    const sorted=[...db].sort((a,b)=>a-b),floor=sorted[Math.floor(n*0.15)],peak=sorted[Math.floor(n*0.95)];
+    const th=Math.max(-58,Math.min(floor+(6+sens*0.14),peak-8));
+    const fr=0.03,pad=0.08;let segs=[],st=null,last=0;
+    for(let i=0;i<n;i++){
+      if(db[i]>th){if(st===null)st=i;last=i}
+      else if(st!==null&&(i-last)*fr>gap){segs.push([st*fr,(last+1)*fr]);st=null}
+    }
+    if(st!==null)segs.push([st*fr,(last+1)*fr]);
+    segs=segs.filter(s=>s[1]-s[0]>=0.35).map(s=>[Math.max(0,s[0]-pad),Math.min(clip.dur,s[1]+pad)]);
+    const m=[];for(const s of segs){const p=m[m.length-1];if(p&&s[0]<=p[1])p[1]=Math.max(p[1],s[1]);else m.push(s)}
+    if(!m.length)return [[0,clip.dur]];
+    const kept=m.reduce((a,s)=>a+s[1]-s[0],0);
+    if(kept<clip.dur*0.2)return [[0,clip.dur]];
+    return m;
+  }catch(e){return [[0,clip.dur]]}
+}
+
+/* ---------- overlay drawing (shared by thumbs and export) ---------- */
+function rr(c,x,y,w,h,r){c.beginPath();c.roundRect?c.roundRect(x,y,w,h,r):c.rect(x,y,w,h)}
+function fitText(c,txt,maxW,size,weight){let s=size;c.font=weight+' '+s+'px '+getComputedStyle(document.body).fontFamily;while(c.measureText(txt).width>maxW&&s>14){s-=2;c.font=weight+' '+s+'px '+getComputedStyle(document.body).fontFamily}return s}
+const ease=x=>1-Math.pow(1-Math.min(1,Math.max(0,x)),3);
+function overlay(c,tpl,o){
+  const W=o.w,H=o.h,k=o.scale||W/1080,t=o.t,op=o.opts;
+  c.save();c.textBaseline='alphabetic';
+  const title=(o.title||'').toUpperCase(),sub=o.sub||'';
+  const gold='#e8b24a';
+  if(op.title&&(title||sub)){
+    const p=ease(t/0.6);
+    if(tpl==='basic'){
+      const y=H*0.78,x=W*0.07,mw=W*0.86;c.globalAlpha=p;
+      const g=c.createLinearGradient(0,y-110*k,0,y+120*k);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.7)');c.fillStyle=g;c.fillRect(0,y-110*k,W,230*k);
+      c.fillStyle=gold;c.fillRect(x,y-4*k,90*k*p,6*k);
+      c.fillStyle='#fff';const s=fitText(c,title,mw,64*k,800);c.fillText(title,x,y+s+8*k);
+      if(sub){c.fillStyle='rgba(255,255,255,.85)';fitText(c,sub,mw,34*k,500);c.fillText(sub,x,y+s+56*k)}
+    }else if(tpl==='topps'){
+      c.globalAlpha=p;const x=W*0.06,y=H*0.07+(1-p)*-40*k;
+      c.fillStyle='#d11f2b';rr(c,x,y,190*k,54*k,8*k);c.fill();c.fillStyle='#fff';c.font='800 '+34*k+'px '+getComputedStyle(document.body).fontFamily;c.fillText('TOPPS',x+26*k,y+38*k);
+      c.fillStyle=gold;const s=fitText(c,title,W*0.88,84*k,800);c.shadowColor='rgba(0,0,0,.6)';c.shadowBlur=14*k;c.fillText(title,x,y+54*k+s+14*k);c.shadowBlur=0;
+      if(sub){c.fillStyle='#fff';fitText(c,sub,W*0.88,34*k,600);c.fillText(sub,x,y+54*k+s+60*k)}
+    }else if(tpl==='panini'){
+      const sx=-W*(1-ease(t/0.7));c.translate(sx,0);
+      const y=H*0.66;c.fillStyle='#1b86c9';c.fillRect(W*0.05,y,10*k,150*k);
+      c.fillStyle='#fff';c.shadowColor='rgba(0,0,0,.55)';c.shadowBlur=16*k;const s=fitText(c,title,W*0.8,96*k,800);c.fillText(title,W*0.05+34*k,y+s);
+      c.shadowBlur=0;if(sub){c.fillStyle='#bfe3fb';fitText(c,sub,W*0.8,38*k,600);c.fillText(sub,W*0.05+34*k,y+s+50*k)}
+      c.fillStyle='#fff';c.font='700 '+26*k+'px '+getComputedStyle(document.body).fontFamily;c.fillText('PANINI',W*0.05+34*k,y-16*k);
+    }else{
+      const pop=ease(t/0.5);c.globalAlpha=pop;const x=W/2,y=H*0.12;
+      c.translate(x,y);c.scale(0.7+0.3*pop,0.7+0.3*pop);
+      c.fillStyle='#e8b24a';rr(c,-170*k,-40*k,340*k,80*k,40*k);c.fill();c.fillStyle='#1b0f2c';c.textAlign='center';c.font='800 '+44*k+'px '+getComputedStyle(document.body).fontFamily;c.fillText('MỞ THẺ',0,16*k);
+      c.setTransform(1,0,0,1,0,0);c.globalAlpha=pop;c.textAlign='center';c.fillStyle='#fff';c.shadowColor='rgba(0,0,0,.6)';c.shadowBlur=14*k;
+      const s=fitText(c,title,W*0.88,76*k,800);c.fillText(title,W/2,H*0.82);c.shadowBlur=0;
+      if(sub){c.fillStyle='#e8b24a';fitText(c,sub,W*0.88,34*k,600);c.fillText(sub,W/2,H*0.82+48*k)}
+      c.textAlign='left';
+    }
+  }
+  c.restore();c.save();
+  if(op.bar&&o.dur){const p=Math.min(1,t/o.dur);c.fillStyle='rgba(255,255,255,.25)';c.fillRect(0,H-10*k,W,10*k);c.fillStyle=gold;c.fillRect(0,H-10*k,W*p,10*k)}
+  if(op.logo){
+    const lw=150*k,lh=lw*0.36,x=W-lw-W*0.04,y=H*0.035;
+    if(o.logo&&o.logo.naturalWidth){const r=o.logo.naturalWidth/o.logo.naturalHeight;const h=80*k,w=Math.min(h*r,220*k);c.globalAlpha=.92;c.drawImage(o.logo,W-w-W*0.04,y,w,w/r)}
+    else{c.globalAlpha=.9;c.fillStyle='rgba(10,18,34,.55)';rr(c,x,y,lw,lh,lh/2);c.fill();c.fillStyle='#fff';c.font='800 '+22*k+'px '+getComputedStyle(document.body).fontFamily;c.textAlign='center';c.fillText('CAO VŨ',x+lw/2,y+lh*0.64);}
+  }
+  c.restore();
+}
+
+/* ---------- export ---------- */
+function pickMime(){for(const m of ['video/mp4;codecs=avc1,mp4a.40.2','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm']){if(window.MediaRecorder&&MediaRecorder.isTypeSupported(m))return m}return ''}
+const once=(el,ev)=>new Promise((res,rej)=>{const ok=()=>{el.removeEventListener(ev,ok);el.removeEventListener('error',bad);res()},bad=()=>{el.removeEventListener(ev,ok);el.removeEventListener('error',bad);rej(new Error('video'))};el.addEventListener(ev,ok);el.addEventListener('error',bad)});
+function whoosh(ac,dest,t0){
+  const n=ac.sampleRate*0.7,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);
+  for(let i=0;i<n;i++){const e=Math.sin(Math.PI*i/n);d[i]=(Math.random()*2-1)*e*e}
+  const s=ac.createBufferSource();s.buffer=b;const f=ac.createBiquadFilter();f.type='bandpass';f.Q.value=1.2;
+  f.frequency.setValueAtTime(300,t0);f.frequency.exponentialRampToValueAtTime(5000,t0+0.6);
+  const g=ac.createGain();g.gain.value=0.5;s.connect(f).connect(g).connect(dest);s.start(t0);
+}
+async function run(){
+  if(S.running||!S.clips.length)return;
+  const usable=S.clips.filter(c=>!c.bad&&c.dur);
+  if(!usable.length){status('Clip chưa đọc được. Thử file mp4 hoặc webm khác.',1);return}
+  if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream){status('Trình duyệt này chưa hỗ trợ xuất video. Dùng Chrome hoặc Edge bản mới.',1);return}
+  S.running=true;S.cancel=false;$('bRun').disabled=true;$('bStop').hidden=false;$('progWrap').hidden=false;$('prog').style.width='0%';
+  const ac=new (window.AudioContext||window.webkitAudioContext)();
+  const vids=[];let rec,stream;
+  try{
+    await ac.resume();
+    try{await document.fonts.load('800 40px "Be Vietnam Pro"');await document.fonts.load('500 20px "Be Vietnam Pro"')}catch(e){}
+    status('Đang phân tích âm thanh để cắt chỗ lặng...');
+    const plan=[];for(const c of usable){plan.push({c,segs:await analyze(c,ac)});if(S.cancel)throw 'cancel'}
+    const total=plan.reduce((a,p)=>a+p.segs.reduce((x,s)=>x+s[1]-s[0],0),0);
+    const orig=usable.reduce((a,c)=>a+c.dur,0);
+    const vertical=$('oRatio').value==='v',res=+$('oRes').value;
+    const W=vertical?res:Math.round(res*16/9),H=vertical?Math.round(res*16/9):res;
+    const cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
+    const bg=document.createElement('canvas');bg.width=48;bg.height=Math.round(48*H/W);const bc=bg.getContext('2d');
+    const dest=ac.createMediaStreamDestination();
+    let musicSrc=null;
+    if(S.music){try{const mb=await ac.decodeAudioData(await S.music.arrayBuffer());musicSrc=ac.createBufferSource();musicSrc.buffer=mb;musicSrc.loop=true;const g=ac.createGain();g.gain.value=Math.pow(10,(+$('sMus').value)/20);musicSrc.connect(g).connect(dest)}catch(e){status('Không đọc được file nhạc, dựng không có nhạc.')}}
+    const mime=pickMime();
+    stream=cv.captureStream(30);dest.stream.getAudioTracks().forEach(t=>stream.addTrack(t));
+    rec=new MediaRecorder(stream,{mimeType:mime||undefined,videoBitsPerSecond:res>=1080?9e6:5e6});
+    const chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+    const stopped=new Promise(r=>rec.onstop=r);
+    const o={w:W,h:H,dur:total,title:$('title').value.trim(),sub:$('sub').value.trim(),
+      opts:{title:$('oTitle').checked,flash:$('oFlash').checked,bar:$('oBar').checked,logo:$('oLogo').checked},logo:S.logo};
+    const filt='brightness('+$('sBri').value+'%) contrast('+$('sCon').value+'%) saturate('+$('sSat').value+'%)';
+    const fit=$('oFit').value;
+    let elapsed=0;
+    const draw=(v,t)=>{
+      const vw=v.videoWidth,vh=v.videoHeight;if(!vw)return;
+      c.filter='none';c.fillStyle='#000';c.fillRect(0,0,W,H);
+      const cover=Math.max(W/vw,H/vh),contain=Math.min(W/vw,H/vh);
+      if(fit==='blur'&&Math.abs(cover-contain)>0.01){
+        bc.drawImage(v,0,0,bg.width,bg.height);c.filter='brightness(70%) saturate(120%)';c.drawImage(bg,0,0,W,H);
+        c.filter=filt;c.drawImage(v,(W-vw*contain)/2,(H-vh*contain)/2,vw*contain,vh*contain);
+      }else{c.filter=filt;const s=cover;c.drawImage(v,(W-vw*s)/2,(H-vh*s)/2,vw*s,vh*s)}
+      c.filter='none';
+      o.t=t;overlay(c,S.tpl,o);
+      if(o.opts.flash&&t<0.5){c.fillStyle='rgba(255,255,255,'+(S.tpl==='open'?1:0.7)*(1-t/0.5)+')';c.fillRect(0,0,W,H)}
+    };
+    // chuẩn bị video
+    for(const p of plan){const v=document.createElement('video');v.src=p.c.url;v.playsInline=true;v.preload='auto';await once(v,'loadeddata');const src=ac.createMediaElementSource(v);src.connect(dest);vids.push(v)}
+    rec.start(250);
+    if(musicSrc)musicSrc.start();
+    if($('oSfx').checked&&o.opts.flash)whoosh(ac,dest,ac.currentTime+0.02);
+    for(let i=0;i<plan.length;i++){
+      const v=vids[i];
+      for(const [s,e] of plan[i].segs){
+        v.currentTime=s;await once(v,'seeked');
+        const base=elapsed;
+        draw(v,base);
+        await v.play();
+        await new Promise(res=>{
+          const tick=()=>{
+            if(S.cancel||v.ended||v.currentTime>=e){v.pause();res();return}
+            const t=base+(v.currentTime-s);draw(v,t);
+            $('prog').style.width=Math.min(99,t/total*100)+'%';
+            status('Đang dựng '+fmt(t)+' / '+fmt(total)+' (clip '+(i+1)+'/'+plan.length+')');
+            requestAnimationFrame(tick);
+          };tick();
+        });
+        if(S.cancel)throw 'cancel';
+        elapsed=base+(e-s);
+      }
+    }
+    try{musicSrc&&musicSrc.stop()}catch(e){}
+    await new Promise(r=>setTimeout(r,300));
+    rec.stop();await stopped;
+    const type=(rec.mimeType||mime||'video/webm').split(';')[0];
+    const ext=type.includes('mp4')?'mp4':'webm';
+    const blob=new Blob(chunks,{type});
+    if(blob.size<1000)throw new Error('empty');
+    const name=($('oName').value.trim()||o.title||'video-cao-vu').replace(/[^\p{L}\p{N} ._-]/gu,'').trim()||'video-cao-vu';
+    const item={id:Date.now(),name,file:name+'.'+ext,blob,url:URL.createObjectURL(blob),tpl:TPL.find(x=>x.id===S.tpl).name,dur:total,orig,time:new Date(),size:blob.size,res:W+'×'+H};
+    S.done.unshift(item);renderDone();$('prog').style.width='100%';
+    status('Xong. Video '+fmt(total)+(orig-total>1?' (đã cắt bớt '+fmt(orig-total)+' chỗ lặng)':'')+'. Mở ở mục Video gần đây để xem và tải về.');
+    openModal(item);
+  }catch(e){
+    if(e==='cancel'){status('Đã dừng.')}else{console.error(e);status('Dựng chưa được: '+(e&&e.message==='empty'?'file xuất bị rỗng, thử lại hoặc hạ xuống 720p.':'clip có thể bị lỗi hoặc định dạng chưa hỗ trợ.'),1)}
+    try{rec&&rec.state!=='inactive'&&rec.stop()}catch(_){}
+  }finally{
+    vids.forEach(v=>{try{v.pause()}catch(_){}});try{ac.close()}catch(_){}
+    S.running=false;$('bStop').hidden=true;setTimeout(()=>$('progWrap').hidden=true,1200);renderFiles();
+  }
+}
+$('bRun').onclick=run;$('bStop').onclick=()=>{S.cancel=true};
+
+/* ---------- recent + modal ---------- */
+function renderDone(){
+  $('doneCount').textContent='('+S.done.length+')';
+  for(const id of ['recent','recent2']){
+    const box=$(id);box.innerHTML='';
+    if(!S.done.length){box.innerHTML='<div class="empty" style="grid-column:1/-1">Chưa có video nào. Dựng xong video sẽ hiện ở đây.</div>';continue}
+    for(const it of S.done){
+      const d=document.createElement('div');d.className='vid';d.tabIndex=0;
+      d.innerHTML='<video muted preload="metadata"></video><div><b>'+esc(it.name)+'</b><span>'+esc(it.tpl)+' · '+fmt(it.dur)+' · '+it.time.toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'})+'</span></div>';
+      d.querySelector('video').src=it.url+'#t=0.5';
+      d.onclick=()=>openModal(it);d.onkeydown=e=>{if(e.key==='Enter')openModal(it)};
+      box.appendChild(d);
+    }
+  }
+}
+function openModal(it){
+  S.cur=it;$('mVid').src=it.url;$('mName').textContent=it.name;$('mStat').textContent='';
+  $('mKv').innerHTML='';
+  const rows=[['Kiểu edit',it.tpl],['Dài',fmt(it.dur)],['Khung',it.res],['Dung lượng',(it.size/1048576).toFixed(1)+' MB'],['Định dạng',it.file.split('.').pop().toUpperCase()],['Xuất lúc',it.time.toLocaleString('vi-VN')]];
+  for(const [k,v] of rows){const a=document.createElement('dt'),b=document.createElement('dd');a.textContent=k;b.textContent=v;$('mKv').append(a,b)}
+  $('modal').classList.add('on');
+}
+function closeModal(){$('modal').classList.remove('on');$('mVid').pause()}
+$('mClose').onclick=closeModal;$('modal').onclick=e=>{if(e.target===$('modal'))closeModal()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+$('mDel').onclick=()=>{const i=S.done.indexOf(S.cur);if(i>=0){URL.revokeObjectURL(S.cur.url);S.done.splice(i,1)}closeModal();renderDone()};
+$('mSave').onclick=async()=>{
+  const it=S.cur;let dl=null;
+  try{dl=await claude.use('downloads')}catch(e){}
+  if(dl){try{await dl.save({filename:it.file,data:it.blob});$('mStat').textContent='Đã gửi file tải về.'}catch(e){$('mStat').textContent=e&&e.code==='declined'?'Anh đã huỷ tải.':'Chưa tải được: '+(e&&e.message||'lỗi không rõ')}return}
+  const a=document.createElement('a');a.href=it.url;a.download=it.file;document.body.appendChild(a);a.click();a.remove();
+  $('mStat').textContent='Nếu file chưa tải, bấm chuột phải vào video rồi chọn "Lưu video thành".';
+};
+
+buildTpls();setTpl('basic');renderDone();
+window.__S=S;window.__run=run;
+</script>
+</body>
+</html>
